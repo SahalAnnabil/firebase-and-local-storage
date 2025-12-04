@@ -1,24 +1,35 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
-
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
+import { Stack } from 'expo-router'
+import { useEffect, useState } from 'react'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { router } from 'expo-router'
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
+  const [initialRoute, setInitialRoute] = useState<string | null>(null)
+
+  useEffect(() => {
+    async function checkUser() {
+      const user = await AsyncStorage.getItem('user')
+
+      // If logged in → mahasiswa page
+      if (user) {
+        setInitialRoute('mahasiswa')
+      } else {
+        setInitialRoute('auth')
+      }
+    }
+
+    checkUser()
+  }, [])
+
+  if (!initialRoute) return null
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
-  );
+    <Stack
+      screenOptions={{ headerShown: false }}
+      initialRouteName={initialRoute}
+    >
+      <Stack.Screen name="auth" />
+      <Stack.Screen name="mahasiswa" />
+    </Stack>
+  )
 }
